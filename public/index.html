@@ -10,7 +10,7 @@
   <link
     href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@600;700;800&display=swap"
     rel="stylesheet" />
-  <link rel="stylesheet" href="/style.css" />
+  <link rel="stylesheet" href="/style.css?v=3" />
 </head>
 
 <body>
@@ -27,7 +27,16 @@
   </div>
 
   <div id="app" class="app-shell" hidden>
-    <aside class="sidebar">
+    <div class="mobile-bar no-print">
+      <button type="button" id="menuToggleBtn" class="menu-toggle" aria-label="Buka menu">☰</button>
+      <div class="mobile-brand">
+        <img class="brand-logo" src="asset/logo.png" alt="MGNET" />
+        <div><b>MGNET</b><span>FINANCE</span></div>
+      </div>
+      <button type="button" id="mobileLogoutBtn" class="logout">Keluar ↗</button>
+    </div>
+    <div id="sideBackdrop" class="side-backdrop" hidden></div>
+    <aside class="sidebar" id="sidebar">
       <div class="brand">
         <img class="brand-logo" src="asset/logo.png" alt="MGNET" />
         <div><b>MGNET</b><span>FINANCE</span></div>
@@ -455,7 +464,7 @@
 
   <div id="toast" class="toast" hidden></div>
 
-  <script src="/app.js"></script>
+  <script src="/app.js?v=3"></script>
 </body>
 
 </html>

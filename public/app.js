@@ -183,8 +183,14 @@ function initSelects() {
   $("xlsxExpMonth").value = String(custMonth);
 }
 
+function closeMobileMenu() {
+  $("sidebar").classList.remove("open");
+  $("sideBackdrop").hidden = true;
+}
+
 // ==================== VIEW SWITCHING ====================
 async function switchView(view) {
+  closeMobileMenu();
   activeView = view;
   document.querySelectorAll(".nav-item[data-view]").forEach((btn) => {
     btn.classList.toggle("active", btn.dataset.view === view);
@@ -618,6 +624,15 @@ $("logoutBtn").addEventListener("click", async () => {
   await api("/api/logout", { method: "POST" });
   showLogin();
 });
+$("mobileLogoutBtn").addEventListener("click", async () => {
+  await api("/api/logout", { method: "POST" });
+  showLogin();
+});
+$("menuToggleBtn").addEventListener("click", () => {
+  const isOpen = $("sidebar").classList.toggle("open");
+  $("sideBackdrop").hidden = !isOpen;
+});
+$("sideBackdrop").addEventListener("click", closeMobileMenu);
 
 // Sidebar navigation
 document.querySelectorAll(".nav-item[data-view]").forEach((btn) =>
@@ -635,6 +650,7 @@ document.querySelectorAll(".modal-backdrop").forEach((bd) =>
 );
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape") {
+    closeMobileMenu();
     ["customerModal", "quickPayModal"].forEach((id) => {
       if (!$(id).hidden) closeModal(id);
     });
