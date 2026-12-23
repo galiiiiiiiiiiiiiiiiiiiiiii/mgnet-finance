@@ -1,0 +1,461 @@
+<!doctype html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#101d35" />
+  <title>MGNET Finance</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@600;700;800&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="/style.css" />
+</head>
+
+<body>
+  <div id="loginScreen" class="login-screen">
+    <form id="loginForm" class="login-card">
+      <div class="brand-mark">M</div>
+      <div class="eyebrow">MG.NET · FINANCE</div>
+      <h1>Masuk ke dashboard</h1>
+      <label>Username<input id="username" autocomplete="username" required value="admin" /></label>
+      <label>Password<input id="password" type="password" autocomplete="current-password" required /></label>
+      <button class="btn btn-primary full" type="submit">Masuk</button>
+      <div id="loginError" class="error"></div>
+    </form>
+  </div>
+
+  <div id="app" class="app-shell" hidden>
+    <aside class="sidebar">
+      <div class="brand">
+        <img class="brand-logo" src="asset/logo.png" alt="MGNET" />
+        <div><b>MGNET</b><span>FINANCE</span></div>
+      </div>
+      <div class="side-caption">WORKSPACE</div>
+      <nav class="side-nav" aria-label="Menu utama">
+        <button type="button" class="nav-item active" data-view="finance">
+          <span class="nav-icon">▦</span><span>Ringkasan Keuangan</span>
+        </button>
+        <button type="button" class="nav-item" data-view="customers">
+          <span class="nav-icon">♙</span><span>Data Customer</span>
+        </button>
+        <button type="button" class="nav-item" data-view="xlsx">
+          <span class="nav-icon">⇅</span><span>Export / Import XLSX</span>
+        </button>
+      </nav>
+      <div class="side-bottom">
+        <div class="status-dot"></div>
+        <span>Database aktif</span><button id="logoutBtn" class="logout">Keluar ↗</button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <!-- ==================== VIEW: RINGKASAN KEUANGAN ==================== -->
+      <div id="viewFinance" class="view-section">
+        <header class="topbar">
+          <div>
+            <div class="eyebrow">MANAJEMEN KEUANGAN</div>
+            <h1>Ringkasan Keuangan</h1>
+            <p class="muted">
+              Pantau pemasukan, biaya, fee, dan hasil bersih usaha.
+            </p>
+            <p class="print-year" id="printYear"></p>
+          </div>
+          <div class="top-actions no-print">
+            <label class="year-label">TAHUN LAPORAN<select id="yearSelect"></select></label>
+            <label class="year-label">PERIODE BULAN<select id="monthFilter"></select></label>
+            <button id="exportBtn" class="btn btn-outline">↑ <span>Export CSV</span></button>
+            <button id="financeExportXlsxBtn" class="btn btn-outline">↑ <span>Export XLSX</span></button>
+            <button id="exportPdfBtn" class="btn btn-outline">↑ <span>Export PDF</span></button>
+          </div>
+        </header>
+
+        <section class="panel editor-panel no-print" id="editor">
+          <div class="section-heading">
+            <div>
+              <div class="eyebrow">INPUT DATA</div>
+              <h2>Input keuangan bulanan</h2>
+            </div>
+            <div class="save-indicator" id="saveIndicator">● Siap diinput</div>
+          </div>
+          <form id="recordForm">
+            <div class="form-grid">
+              <label>Bulan<select id="monthInput"></select></label>
+              <label>Pemasukan (Rp)<input id="incomeInput" type="number" min="0" step="1" placeholder="0"
+                  required /></label>
+              <label>Pembayaran ISP (Rp)<input id="ispInput" type="number" min="0" step="1" placeholder="0"
+                  required /></label>
+              <label>Pengeluaran biaya operasional (Rp)<input id="opsInput" type="number" min="0" step="1"
+                  placeholder="0" required /></label>
+              <label class="notes-field">Catatan (opsional)<input id="notesInput" maxlength="500"
+                  placeholder="Contoh: listrik, transportasi, perawatan perangkat" /></label>
+            </div>
+            <div class="calc-preview">
+              <div><span>Fee Ijan (30%)</span><b id="previewIjan">Rp0</b></div>
+              <div><span>Fee Galih (10%)</span><b id="previewGalih">Rp0</b></div>
+              <div class="preview-net"><span>Estimasi hasil bersih</span><b id="previewNet">Rp0</b></div>
+            </div>
+            <div class="form-actions">
+              <button type="button" id="clearForm" class="btn btn-outline">Kosongkan form</button>
+              <button type="submit" class="btn btn-primary">Simpan data bulan</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="stats-grid">
+          <article class="stat-card">
+            <div class="stat-top"><span>Total Pemasukan</span><span class="stat-icon blue">↗</span></div>
+            <strong id="sumIncome">Rp0</strong><small id="sumIncomeSub">Akumulasi pemasukan tahunan</small>
+          </article>
+          <article class="stat-card">
+            <div class="stat-top"><span>Pembayaran ISP</span><span class="stat-icon purple">⌁</span></div>
+            <strong id="sumIsp">Rp0</strong><small>Total biaya konektivitas</small>
+          </article>
+          <article class="stat-card">
+            <div class="stat-top"><span>Biaya Operasional</span><span class="stat-icon orange">⌂</span></div>
+            <strong id="sumOps">Rp0</strong><small>Total biaya operasional</small>
+          </article>
+          <article class="stat-card highlight">
+            <div class="stat-top"><span>Hasil Bersih</span><span class="stat-icon green">✓</span></div>
+            <strong id="sumNet">Rp0</strong><small>Setelah ISP, operasional, dan fee</small>
+          </article>
+          <article class="stat-card">
+            <div class="stat-top"><span>Fee Ijan (30%)</span><span class="stat-icon blue">%</span></div>
+            <strong id="sumIjan">Rp0</strong><small id="sumIjanSub">Total fee Ijan tahunan</small>
+          </article>
+          <article class="stat-card">
+            <div class="stat-top"><span>Fee Galih (10%)</span><span class="stat-icon purple">%</span></div>
+            <strong id="sumGalih">Rp0</strong><small id="sumGalihSub">Total fee Galih tahunan</small>
+          </article>
+        </section>
+
+        <section class="panel">
+          <div class="section-heading">
+            <div>
+              <div class="eyebrow">LAPORAN TAHUNAN</div>
+              <h2>Rincian per bulan</h2>
+              <p class="muted">Pilih bulan untuk mengisi atau memperbarui data.</p>
+            </div>
+            <div class="legend">
+              <span><i class="dot blue-dot"></i> Pemasukan</span>
+              <span><i class="dot green-dot"></i> Hasil bersih</span>
+            </div>
+          </div>
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Bulan</th>
+                  <th>Pemasukan</th>
+                  <th>Pembayaran ISP</th>
+                  <th>Operasional</th>
+                  <th>Fee Ijan · 30%</th>
+                  <th>Fee Galih · 10%</th>
+                  <th>Hasil Bersih</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="monthRows"></tbody>
+              <tfoot id="tableFoot"></tfoot>
+            </table>
+          </div>
+          <div class="table-note">
+            Fee dihitung dari (Pemasukan − Pembayaran ISP − Biaya Operasional). Hasil bersih mengurangi seluruh biaya
+            dan kedua fee.
+          </div>
+        </section>
+      </div>
+
+      <!-- ==================== VIEW: DATA CUSTOMER ==================== -->
+      <div id="viewCustomers" class="view-section" hidden>
+        <header class="topbar">
+          <div>
+            <div class="eyebrow">PELANGGAN</div>
+            <h1>Data Customer</h1>
+            <p class="muted">
+              Daftar pelanggan dan pembayaran bulanan.
+            </p>
+          </div>
+          <div class="top-actions no-print">
+            <label class="year-label">TAHUN<select id="custYearSelect"></select></label>
+            <label class="year-label">BULAN<select id="custMonthSelect"></select></label>
+            <button id="custExportXlsxBtn" class="btn btn-outline">↑ <span>Export XLSX</span></button>
+            <button id="custGoImportBtn" class="btn btn-outline">↓ <span>Import XLSX</span></button>
+            <button id="addCustomerBtn" class="btn btn-primary">+ Tambah Customer</button>
+          </div>
+        </header>
+
+        <section class="stats-grid">
+          <article class="stat-card">
+            <div class="stat-top"><span>Total Customer</span><span class="stat-icon blue">♙</span></div>
+            <strong id="custStatTotal">0</strong>
+            <small id="custStatTotalSub">0 aktif · 0 OFF · 0 FREE</small>
+          </article>
+          <article class="stat-card">
+            <div class="stat-top"><span>Total Tagihan</span><span class="stat-icon purple">Rp</span></div>
+            <strong id="custStatPrice">Rp0</strong>
+            <small>Dari semua paket</small>
+          </article>
+          <article class="stat-card highlight">
+            <div class="stat-top"><span id="custStatCurrTitle">Sudah Masuk</span><span class="stat-icon green">✓</span>
+            </div>
+            <strong id="custStatCurr">Rp0</strong>
+            <small id="custStatCurrSub">0 sudah bayar · 0 belum</small>
+          </article>
+          <article class="stat-card">
+            <div class="stat-top"><span>Belum Terbayar</span><span class="stat-icon orange">!</span></div>
+            <strong id="custStatBalance">Rp0</strong>
+            <small id="custStatBalanceSub">Sisa yang belum masuk</small>
+          </article>
+        </section>
+
+        <!-- INPUT DATA -->
+        <section id="subtabInputData" class="panel">
+          <div class="toolbar">
+            <div class="toolbar-filters">
+              <input id="custSearch" class="search-input" type="search"
+                placeholder="Cari nama, alamat, atau HP..." />
+              <select id="custFilterPkg" aria-label="Filter paket">
+                <option value="all">Semua Paket</option>
+              </select>
+              <select id="custFilterStatus" aria-label="Filter status">
+                <option value="all">Semua</option>
+                <option value="ACTIVE">Aktif</option>
+                <option value="PAID">Sudah Bayar</option>
+                <option value="UNPAID">Belum Bayar</option>
+                <option value="OFF">OFF</option>
+                <option value="FREE">FREE</option>
+              </select>
+              <select id="custFilterMethod" aria-label="Filter metode">
+                <option value="all">Semua Metode</option>
+                <option value="Cash">Cash</option>
+                <option value="DANA">DANA</option>
+                <option value="BCA">BCA</option>
+                <option value="EMPTY">Belum Diisi</option>
+              </select>
+            </div>
+            <button id="syncIncomeBtn" type="button" class="btn btn-outline"
+              title="Masukin total pembayaran bulan ini ke Pemasukan">
+              ⇄ Masuk ke Keuangan
+            </button>
+          </div>
+
+          <div class="table-scroll">
+            <table class="customer-table">
+              <thead>
+                <tr>
+                  <th class="col-center sticky-col-1">No</th>
+                  <th class="col-left sticky-col-2">Nama</th>
+                  <th class="col-left">Alamat</th>
+                  <th class="col-left">Phone</th>
+                  <th class="col-left">Aktivasi</th>
+                  <th class="col-left">Paket</th>
+                  <th class="col-right">Harga</th>
+                  <th class="col-right" id="colCurrHeader">Des</th>
+                  <th class="col-left">Metode</th>
+                  <th class="col-center no-print">Aksi</th>
+                </tr>
+                <tr class="summary-strip" id="custSummaryRow">
+                  <th class="col-center sticky-col-1"></th>
+                  <th class="col-left sticky-col-2">TOTAL / SISA</th>
+                  <th></th>
+                  <th></th>
+                  <th></th>
+                  <th></th>
+                  <th class="col-right" id="stripSumPrice">0</th>
+                  <th class="col-right" id="stripSumCurr">0</th>
+                  <th class="col-right" id="stripBalance" title="Harga − Terbayar">0</th>
+                  <th class="no-print"></th>
+                </tr>
+              </thead>
+              <tbody id="customerRows"></tbody>
+            </table>
+          </div>
+          <div class="table-note" id="customerTableNote">
+            Klik angka di kolom bulan buat ubah pembayaran. Baris oranye = OFF.
+          </div>
+        </section>
+      </div>
+
+      <!-- ==================== VIEW: EXPORT / IMPORT XLSX ==================== -->
+      <div id="viewXlsx" class="view-section" hidden>
+        <header class="topbar">
+          <div>
+            <div class="eyebrow">EXCEL</div>
+            <h1>Export / Import XLSX</h1>
+            <p class="muted">
+              Download data ke Excel atau upload file .xlsx.
+            </p>
+          </div>
+        </header>
+
+        <div class="xlsx-grid">
+          <!-- Export Card -->
+          <section class="panel xlsx-card">
+            <div class="section-heading">
+              <div>
+                <div class="eyebrow">EXPORT</div>
+                <h2>Download File XLSX</h2>
+                <p class="muted">Download data pelanggan dan keuangan ke Excel.</p>
+              </div>
+              <span class="stat-icon blue">↑</span>
+            </div>
+
+            <div class="form-grid-2">
+              <label>Pilih Data
+                <select id="xlsxExpScope">
+                  <option value="customers">Data Customer (INPUT DATA)</option>
+                  <option value="finance">Keuangan</option>
+                  <option value="all">Semua (Customer + Keuangan)</option>
+                </select>
+              </label>
+              <label>Tahun<select id="xlsxExpYear"></select></label>
+            </div>
+            <div class="form-grid-2">
+              <label>Bulan<select id="xlsxExpMonth"></select></label>
+              <div></div>
+            </div>
+
+            <div class="xlsx-actions">
+              <button type="button" id="runExportXlsxBtn" class="btn btn-primary">↑ Export XLSX</button>
+              <button type="button" id="downloadTemplateBtn" class="btn btn-outline">↓ Download Template</button>
+            </div>
+          </section>
+
+          <!-- Import Card -->
+          <section class="panel xlsx-card">
+            <div class="section-heading">
+              <div>
+                <div class="eyebrow">IMPORT</div>
+                <h2>Upload File XLSX</h2>
+                <p class="muted">Upload file .xlsx buat masukin data pelanggan.</p>
+              </div>
+              <span class="stat-icon green">↓</span>
+            </div>
+
+            <label class="dropzone" id="xlsxDropzone" for="xlsxFileInput">
+              <input id="xlsxFileInput" type="file" accept=".xlsx" hidden />
+              <div class="dropzone-icon">⊞</div>
+              <strong id="dropzoneTitle">Pilih atau tarik file .xlsx ke sini</strong>
+              <span id="dropzoneSub" class="muted">Maks. 10 MB</span>
+            </label>
+
+            <div class="xlsx-actions">
+              <button type="button" id="confirmImportBtn" class="btn btn-primary" disabled>↓ Import XLSX</button>
+              <button type="button" id="resetXlsxBtn" class="btn btn-outline" hidden>Reset</button>
+            </div>
+            <div id="xlsxStatus" class="status-banner" hidden></div>
+          </section>
+        </div>
+      </div>
+
+      <footer>
+        MGNET Finance <span>·</span> Data tersimpan pada database server
+      </footer>
+    </main>
+  </div>
+
+  <!-- ==================== MODAL: TAMBAH / EDIT CUSTOMER ==================== -->
+  <div id="customerModal" class="modal-backdrop" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="customerModalTitle">
+      <div class="modal-header">
+        <div>
+          <div class="eyebrow">DATA CUSTOMER</div>
+          <h2 id="customerModalTitle">Tambah Customer</h2>
+        </div>
+        <button type="button" class="modal-close" data-close-modal="customerModal" aria-label="Tutup">×</button>
+      </div>
+      <form id="customerForm">
+        <input type="hidden" id="custIdInput" />
+        <div class="form-grid modal-grid">
+          <label>No<input id="custNoInput" type="number" min="0" step="1" placeholder="Otomatis / kosong" /></label>
+          <label class="span-2">Nama *<input id="custNameInput" maxlength="120" required
+              placeholder="Nama pelanggan" /></label>
+          <label>Status
+            <select id="custStatusInput">
+              <option value="ACTIVE">Aktif</option>
+              <option value="OFF">OFF</option>
+            </select>
+          </label>
+          <label class="span-2">Alamat<input id="custAddressInput" maxlength="200"
+              placeholder="Contoh: Az5/10, Gcr E2/12, Karang Maja" /></label>
+          <label class="span-2">Phone<input id="custPhoneInput" maxlength="40" placeholder="0812-3456-7890" /></label>
+          <label>Aktivasi<input id="custActivationInput" maxlength="40" placeholder="03 Okt 2026" /></label>
+          <label>Paket
+            <input id="custPackageInput" list="packageList" maxlength="40" placeholder="10mbps" />
+            <datalist id="packageList">
+              <option value="FREE"></option>
+              <option value="10mbps"></option>
+              <option value="20mbps"></option>
+              <option value="50mbps"></option>
+            </datalist>
+          </label>
+          <label>Harga (Rp)<input id="custPriceInput" type="number" min="0" step="1" placeholder="125000" /></label>
+          <label>Metode
+            <input id="custMethodInput" list="methodList" maxlength="40" placeholder="Cash / DANA / BCA" />
+            <datalist id="methodList">
+              <option value="Cash"></option>
+              <option value="DANA"></option>
+              <option value="BCA"></option>
+              <option value="Transfer"></option>
+            </datalist>
+          </label>
+          <label class="span-4"><span id="custCurrLabel">Pembayaran Bulan</span>
+            <input id="custCurrPayInput" maxlength="60" placeholder="Nominal (mis. 125000) atau OFF" />
+          </label>
+          <label class="span-4">Catatan / Komentar (opsional)
+            <input id="custNotesInput" maxlength="500" placeholder="Contoh: kurang 25.000" />
+          </label>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-outline" data-close-modal="customerModal">Batal</button>
+          <button type="submit" class="btn btn-primary">Simpan Customer</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: QUICK PAYMENT EDIT ==================== -->
+  <div id="quickPayModal" class="modal-backdrop" hidden>
+    <div class="modal-card modal-sm" role="dialog" aria-modal="true" aria-labelledby="quickPayTitle">
+      <div class="modal-header">
+        <div>
+          <div class="eyebrow">UBAH CEPAT PEMBAYARAN</div>
+          <h2 id="quickPayTitle">Customer</h2>
+        </div>
+        <button type="button" class="modal-close" data-close-modal="quickPayModal" aria-label="Tutup">×</button>
+      </div>
+      <form id="quickPayForm">
+        <input type="hidden" id="qpCustomerId" />
+        <input type="hidden" id="qpYear" />
+        <input type="hidden" id="qpMonth" />
+        <input type="hidden" id="qpIsCurrent" />
+        <div class="modal-stack">
+          <label><span id="qpPeriodLabel">Nominal / Status</span>
+            <input id="qpValueInput" maxlength="60" placeholder="Contoh: 125000, OFF, OFF20-11, ----" />
+          </label>
+          <div class="quick-chips">
+            <button type="button" class="chip" id="qpFillPrice">Isi sesuai Harga</button>
+            <button type="button" class="chip chip-warn" data-qp-set="OFF">OFF</button>
+            <button type="button" class="chip" data-qp-set="----">----</button>
+            <button type="button" class="chip" data-qp-set="">Kosongkan</button>
+          </div>
+          <label>Metode Pembayaran
+            <input id="qpMethodInput" list="methodList" maxlength="40" placeholder="Cash / DANA / BCA" />
+          </label>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-outline" data-close-modal="quickPayModal">Batal</button>
+          <button type="submit" class="btn btn-primary">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" hidden></div>
+
+  <script src="/app.js"></script>
+</body>
+
+</html>
